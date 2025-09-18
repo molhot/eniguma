@@ -1,15 +1,13 @@
 FROM maven:3.9.6-eclipse-temurin-17 AS builder
 WORKDIR /app
 
-# Spring Initializr からプロジェクトを取得 (Web依存)
-RUN curl -s https://start.spring.io/starter.zip \
-    -d dependencies=web \
-    -d javaVersion=17 \
-    -d language=java \
-    -d bootVersion=3.3.4 \
-    -d packaging=jar \
-    -d type=maven-project \
-    -o app.zip \
+# unzip & curl インストール
+RUN apt-get update && apt-get install -y unzip curl && rm -rf /var/lib/apt/lists/*
+
+# Spring Initializr からプロジェクト取得
+# （確実にZIPを返す安定したクエリ）
+RUN curl -w "%{http_code}" -sL "https://start.spring.io/starter.zip?type=maven-project&language=java&bootVersion=3.3.4&javaVersion=17&dependencies=web" -o app.zip \
+ && file app.zip \
  && unzip app.zip \
  && rm app.zip
 
